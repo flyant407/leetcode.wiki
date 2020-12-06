@@ -44,5 +44,10 @@ for (int x = 0; x < in16.width(); x++)
 
 整体过程如下：
 ![5](images/halide/blur02.png)
+
+- 如果image是row-major存储的话，上面`blur_x`的计算过程，每一个点都可能要跨cpu mem的cache line，会造成性能非常差，那么改变一下计算的顺序，按照行优先来计算可以显著的提高性能(100ms->8ms)；
+![6](images/halide/row-major.png)
+![7](images/halide/blur_x01.png)
+
 ## Referance
 [cppcon-halide](https://www.bilibili.com/video/BV1YA411J7Pe?p=18)
