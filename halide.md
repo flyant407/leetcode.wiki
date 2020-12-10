@@ -49,5 +49,38 @@ for (int x = 0; x < in16.width(); x++)
 ![6](images/halide/row-major.png)
 ![7](images/halide/blur_x01.png)
 
+## Algorithm
+只是用来描述what to compute，没有边界限制，没有循环或者访问顺序
+- `func` 是一个数组到值的映射，但是不确定边界；在halide中定义的`func`只是单纯的定义，是一个placeholder
+```c++
+Func input
+//这里 input/input_16/x/y都是占位符，没有实际的值
+input_16(x,y) = cast<uint16_t>(input(clamp(x,0,input.width() - 1),
+clamp(y,0,input.height() - 1)));
+
+```
+![8](images/halide/algorithm01.png)
+
+## Schedule
+用来描述How to compute，主要是声明对loop 的一些转换操作，即compute里面的func是怎么计算的，前提是要保证计算的正确性；主要是tiling inline parallelism vectorize
+
+- compute_root()：halide需要在其他的计算读取该func的结果之前，计算该func中所有的值，然后将他们存储在一个大的数组中；
+- reorder(y,x):设置循环的顺序为：y为内层循环，x为外层循环
+
+下图中input没有使用compute_root来调度，所以可以一边取值一边计算input_16的值
+![9](images/halide/schedule01.png)
+
+这种调度在计算blur_x时是y轴在最内存的；存在上面分析的性能问题
+![10](images/halide/schedule02.png)
+
+
+采用如下默认的调度策略后，解决了访问row-major图像的性能问题后，性能提升13倍
+![11](images/halide/schedule03.png)
+![12](images/halide/schedule04.png)
+![13](images/halide/schedule05.png)
+
+但是如果默认什么调度策略都不用，则整个计算是inline的，blur_x,blur_y, input_16都没有了，性能更好
+![14](images/halide/schedule06.png)
+
 ## Referance
 [cppcon-halide](https://www.bilibili.com/video/BV1YA411J7Pe?p=18)
