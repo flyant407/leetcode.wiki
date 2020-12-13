@@ -130,3 +130,5 @@ Halide 10.0.0版本包含有adams2019
 ## Referance
 [cppcon-halide](https://www.bilibili.com/video/BV1YA411J7Pe?p=18)
 ![29](images/halide/referance01.png)
+
+[roi](https://stackoverflow.com/questions/63362148/is-there-a-way-to-specifiy-a-halide-computation-that-operates-on-quartets-of-pix)
